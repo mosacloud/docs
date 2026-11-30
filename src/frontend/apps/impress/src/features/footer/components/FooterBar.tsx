@@ -11,7 +11,7 @@ export const FooterBar = () => {
       $shrink={0}
       $padding={{ vertical: 'sm' }}
     >
-      <FooterActions />
+      <FooterActions hideAccount />
     </Box>
   );
 };

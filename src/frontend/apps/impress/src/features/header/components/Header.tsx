@@ -35,8 +35,11 @@ const HeaderRight = () => {
 
 export const Header = ({
   withLeftPanel = true,
+  withLogoHeading = true,
 }: {
   withLeftPanel?: boolean;
+  /** Turn off on pages owning their own h1, so the logo does not compete. */
+  withLogoHeading?: boolean;
 }) => {
   const { isPanelOpen, togglePanel } = useLeftPanelStore();
 
@@ -62,7 +65,9 @@ export const Header = ({
       `}
     >
       <UIHeader
-        leftIcon={<HeaderLogoLink headingLevel="h1" />}
+        leftIcon={
+          <HeaderLogoLink headingLevel={withLogoHeading ? 'h1' : undefined} />
+        }
         rightIcon={<HeaderRight />}
         onTogglePanel={togglePanel}
         isPanelOpen={isPanelOpen}

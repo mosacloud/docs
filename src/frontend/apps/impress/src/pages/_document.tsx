@@ -22,6 +22,8 @@ class MyDocument extends Document<{ locale: string }> {
       <Html lang={this.props.locale}>
         <Head>
           <link rel="icon" href="/favicon.ico?v=2" />
+          <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+          <link rel="manifest" href="/site.webmanifest" />
         </Head>
         <body>
           <Main />

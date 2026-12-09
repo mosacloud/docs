@@ -1,10 +1,15 @@
 import { Header as UIHeader, UserMenu } from '@gouvfr-lasuite/ui-components';
+import { useRouter } from 'next/router';
 import { useTranslation } from 'react-i18next';
 
 import { Box } from '@/components';
+import { useEditorStore } from '@/docs/doc-editor/stores';
+import { useDocStore } from '@/docs/doc-management/stores';
+import { usePresenterStore } from '@/docs/doc-presenter/stores';
 import { ButtonLogin, gotoLogout, useAuth } from '@/features/auth';
 import { LanguagePicker } from '@/features/language/components/LanguagePicker';
 import { useLeftPanelStore } from '@/features/left-panel/stores';
+import { useResponsiveStore } from '@/stores';
 
 import { AppSwitcherButton } from './AppSwitcherPanel';
 import { HeaderLogoLink } from './HeaderLogoLink';
@@ -33,6 +38,31 @@ const HeaderRight = () => {
   );
 };
 
+/**
+ * The header sits above the presenter overlay (z-index 1001 vs 1000) so its
+ * app switcher stays above the page, so it is hidden while presenting. Mirrors
+ * when `PresenterRoot` is active: a manual open or `?view=present` on the doc
+ * page (the only page mounting it), not mobile. A deep link only counts once
+ * the doc and editor are loaded: until then `PresenterRoot` shows a cover (or
+ * keeps it when the doc fails to load) and the header must stay reachable.
+ */
+const useIsPresenting = () => {
+  const router = useRouter();
+  const { isMobile } = useResponsiveStore();
+  const isOpen = usePresenterStore((state) => state.isOpen);
+  const hasEditor = useEditorStore((state) => !!state.editor);
+  const hasDoc = useDocStore((state) => !!state.currentDoc);
+  const queryString = router.asPath.split('?')[1]?.split('#')[0] ?? '';
+  const view =
+    router.query.view ?? new URLSearchParams(queryString).get('view');
+
+  const wantsPresent =
+    router.pathname === '/docs/[id]' &&
+    (Array.isArray(view) ? view[0] : view) === 'present';
+
+  return !isMobile && (isOpen || (wantsPresent && hasEditor && hasDoc));
+};
+
 export const Header = ({
   withLeftPanel = true,
   withLogoHeading = true,
@@ -42,6 +72,7 @@ export const Header = ({
   withLogoHeading?: boolean;
 }) => {
   const { isPanelOpen, togglePanel } = useLeftPanelStore();
+  const isPresenting = useIsPresenting();
 
   return (
     <Box
@@ -51,6 +82,7 @@ export const Header = ({
       $css={`
         position: relative;
         z-index: 1001;
+        ${isPresenting ? 'visibility: hidden;' : ''}
 
         .--docs--header-logo-link img {
           width: 32px !important;
